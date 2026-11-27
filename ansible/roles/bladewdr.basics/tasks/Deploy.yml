@@ -1,30 +1,32 @@
----
+--- 
 
-- name: Remove the "deploy" user that was created by Packer.
+- name: Check if admin user exists
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ admin_username }}"
+    fail_key: false
+
+- name: Create the server admin account's primary group
+  ansible.builtin.group:
+    name: "{{ admin_username }}"
+    state: present
+    gid: 1000
+  when: getent_passwd[admin_username] is none
+
+- name: Create the server admin account only if it does not exist
   ansible.builtin.user:
-    name: deploy
-    state: absent
-    remove: yes
-  register: deploy_user
+    name: "{{ admin_username }}"
+    state: present
+    uid: 1000
+    groups: sudo
+    group: "{{ admin_username }}"
+    append: true
+    create_home: true
+    shell: /bin/zsh
+  when: getent_passwd[admin_username] is none
 
-- name: Update UIDs and GIDs.
-  when: deploy_user is changed
-  block:
-  - name: Update admin user's GID.
-    ansible.builtin.group:
-      name: "{{ admin_username }}"
-      gid: "{{ admin_gid_uid }}"
-
-  - name: Update admin user's UID.
-    ansible.builtin.user:
-      name: "{{ admin_username }}"
-      uid: "{{ admin_gid_uid }}"
-      group: "{{ admin_username }}"
-
-  - name: Fix permissions on admin user's home directory.
-    ansible.builtin.file:
-      recurse: true
-      path: "/home/{{ admin_username }}"
-      owner: "{{ admin_username }}"
-      group: "{{ admin_username }}"
-      mode:  u+rwX,go-rwx
+- name: Configure authorized_keys for server admin.
+  ansible.posix.authorized_key:
+    user: "{{ admin_username }}"
+    state: present
+    key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII2yGKuni5a7ZT6aerkQk9cyvPc1kWijcHWhhBPup4Y5"
