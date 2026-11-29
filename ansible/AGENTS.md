@@ -117,12 +117,14 @@ ansible-playbook site.yml --tags <tag_name> -l <hostname>
 
 ---
 
-## 6. Lessons Learned & User Corrections
+## 6. User Corrections
 
-Whenever the user corrects an agent or provides guidance on workflows, conventions, or design decisions, document it here immediately so future agents adhere to it.
+When the user corrects an agent approach, add or tighten one concrete rule here before ending the session. Keep this section short and prune rules that no longer matter.
 
 - **Supply Chain Security vs. Auto-Merge**: Do not enable blind automerge for Docker dependency updates. Manual review of Renovate PRs is an intentional defense against supply chain attacks.
 - **Local Service Detection**: When working with or deploying services, always account for newly added, untracked compose definitions in the working tree (not just committed or staged files).
 - **Never Read `secrets.yml`**: Do not attempt to decrypt, view, or inspect `secrets.yml` (even to list variable names). Infer Jinja variable names from existing files in the repository or ask the user directly.
+- **Terse comments**: Keep comments short and to the point. Do not embed incident references, dates, or "this caused X on YYYY-MM-DD" context in code/config comments — that rationale belongs in the commit message, not the file.
+- **Traefik v3 Prometheus metric names (stable v3.0–v3.7, verified against `pkg/metrics/prometheus.go`)**: the alerting in `roles/bladewdr.monitoring/files/rules.yml` (`traefik` group) and the scrape/relabel in `roles/bladewdr.monitoring/templates/alloy-docker.j2` target each host's Traefik at `127.0.0.1:8082/metrics` (Alloy runs `network_mode: host`, so localhost reaches that host's Traefik) and tag `job`/`instance`/`host` = `monitoring_host_label` (`inventory_hostname_short`). Correct v3.x metric names — **do not use the look-alike wrong names**: cert expiry is the gauge `traefik_tls_certs_not_after` (NOT `traefik_tls_certificates_not_after_timestamp_seconds`); per-service requests are `traefik_service_requests_total` (labels `code`/`method`/`protocol`/`service`; NOT `traefik_server_requests_total`); backend-up is the gauge `traefik_service_server_up` (0/1, labels `service`/`url`, NO `up` label, only emitted for services with a healthcheck — NOT `traefik_service_server_up_total{up="false"}`); open connections is the gauge `traefik_open_connections` (labels `entrypoint`/`protocol` — NOT `traefik_tcp_open_connections_total`, so never `rate()` it). There is **no `traefik_certresolver_*` metric** — a cert-resolver-failure alert is a no-op; monitor cert expiry via `traefik_tls_certs_not_after` instead. Entrypoint names differ per host (`web`/`websecure` vs `http`/`https` on docker-ubuntu), so entrypoint-based alerts must stay host-agnostic (don't match the `entrypoint` label). Cert resolvers vary too (`letsencrypt` on most hosts, `zerossl` on docker-ubuntu), so any resolver match must be `resolver=~"letsencrypt|zerossl"`, not a hardcoded name. The 5xx-rate alert must guard the denominator with a `rate(traefik_service_requests_total[5m]) > 0` check to avoid a 0/0 false positive on idle hosts.
 
 
