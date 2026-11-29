@@ -108,18 +108,56 @@ prometheus.scrape "cadvisor" {
 // Relabel to add job, instance, and host labels
 prometheus.relabel "cadvisor" {
   forward_to = [prometheus.remote_write.prometheus_server.receiver]
-  
+
   rule {
     target_label = "job"
     replacement  = "cadvisor"
   }
-  
+
   rule {
     source_labels = ["__address__"]
     target_label = "instance"
     replacement  = "{{ monitoring_host_label }}"
   }
-  
+
+  rule {
+    target_label = "host"
+    replacement  = "{{ monitoring_host_label }}"
+  }
+}
+
+// Scrape the local Traefik instance's Prometheus endpoint.
+// Alloy runs in host networking, so localhost:8082 is this host's Traefik.
+prometheus.scrape "traefik" {
+  targets = [{
+    __address__ = "127.0.0.1:8082",
+  }]
+
+  scrape_interval = "15s"
+  scrape_timeout  = "10s"
+  metrics_path    = "/metrics"
+
+  clustering {
+    enabled = false
+  }
+
+  forward_to = [prometheus.relabel.traefik.receiver]
+}
+
+// Tag Traefik metrics with this host so each instance is distinct.
+prometheus.relabel "traefik" {
+  forward_to = [prometheus.remote_write.prometheus_server.receiver]
+
+  rule {
+    target_label = "job"
+    replacement  = "traefik"
+  }
+
+  rule {
+    target_label = "instance"
+    replacement  = "{{ monitoring_host_label }}"
+  }
+
   rule {
     target_label = "host"
     replacement  = "{{ monitoring_host_label }}"

@@ -91,3 +91,153 @@ groups:
         annotations:
           summary: ZFS collector failed (instance {{ $labels.instance }})
           description: "ZFS collector for {{ $labels.instance }} has failed to collect information\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+  - name: traefik
+    rules:
+      # Traefik stopped exporting metrics (process down or unreachable). The
+      # central stack's own Traefik on dns02 is also scraped as job="traefik",
+      # so a single missing target is the only expected case; 2m covers a flap.
+      - alert: TraefikDown
+        expr: up{job="traefik"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: Traefik down on {{ $labels.host }}
+          description: "Traefik on {{ $labels.host }} has not been scrapeable for more than 2 minutes. Its web services on that host are likely unreachable.\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+      # A certificate Traefik is serving has expired. The gauge reports the
+      # not-after epoch per certificate; a negative (now - not_after) means it
+      # is past expiry. Certificates that have not expired yet still export a
+      # value and are ignored by the comparison.
+      - alert: TraefikCertExpired
+        expr: |
+          time() - min_over_time(
+            traefik_tls_certs_not_after[5m]
+          )
+          > 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: Traefik TLS certificate expired on {{ $labels.host }}
+          description: "A TLS certificate served by Traefik on {{ $labels.host }} has expired. Affected services will fail TLS handshakes until the cert is renewed.\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+      # A backend service with a configured healthcheck is reporting down (gauge
+      # 0/1, labels service + url). No `up` label exists on this metric.
+      - alert: TraefikBackendUnavailable
+        expr: |
+          traefik_service_server_up == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Traefik backend unavailable on {{ $labels.host }} ({{ $labels.service }})
+          description: "Traefik on {{ $labels.host }} reports the upstream for service {{ $labels.service }} as down (healthcheck failing). Requests to that service are returning 502s. The upstream container or its health check is likely the cause.\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+      # A high 5xx rate across any entrypoint points to failing upstreams or a
+      # misconfigured route. Host-agnostic: some hosts use web/websecure, others
+      # http/https, so the entrypoint label is intentionally not matched. The
+      # requests counter is guarded by a total-requests check so idle hosts do
+      # not trip a 0/0 false positive. The warning tier (10%) catches a partial
+      # outage early; the critical tier (50%) escalates a near-total failure so
+      # it does not stay at warning severity.
+      - alert: TraefikHighErrorRate
+        expr: |
+          (
+            sum by (host) (
+              rate(traefik_service_requests_total{code=~"5.."}[5m])
+            )
+            /
+            sum by (host) (
+              rate(traefik_service_requests_total[5m])
+            )
+          )
+          > 0.1
+          and
+          sum by (host) (
+            rate(traefik_service_requests_total[5m])
+          )
+          > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: High 5xx error rate on Traefik {{ $labels.host }}
+          description: "Traefik on {{ $labels.host }} is returning more than 10% 5xx responses. This usually means an upstream service is unhealthy or misconfigured.\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+      - alert: TraefikHighErrorRateCritical
+        expr: |
+          (
+            sum by (host) (
+              rate(traefik_service_requests_total{code=~"5.."}[5m])
+            )
+            /
+            sum by (host) (
+              rate(traefik_service_requests_total[5m])
+            )
+          )
+          > 0.5
+          and
+          sum by (host) (
+            rate(traefik_service_requests_total[5m])
+          )
+          > 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: Critical 5xx error rate on Traefik {{ $labels.host }}
+          description: "Traefik on {{ $labels.host }} is returning more than 50% 5xx responses; a service on this host is effectively down. This usually means a backend container has crashed or a route is misconfigured.\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+      # The 95th-percentile request latency has crossed 5s. p95 is the
+      # slowest 5% of requests, so 95% were faster; this fires when a larger
+      # chunk of traffic is slow rather than a rare outlier, so it is less
+      # noisy on low-traffic hosts. Guarded by a minimum request rate so one
+      # slow call on an idle host does not page. Host-agnostic like the
+      # error-rate alert (entrypoint names vary).
+      - alert: TraefikHighLatencyP95
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le, host) (
+              rate(traefik_service_request_duration_seconds_bucket[5m])
+            )
+          )
+          > 5
+          and
+          sum by (host) (
+            rate(traefik_service_requests_total[5m])
+          )
+          > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: High request latency (p95) on Traefik {{ $labels.host }}
+          description: "Traefik on {{ $labels.host }} is serving the slowest 5% of requests above 5 seconds. This points to a slow upstream, a box under pressure, or a routing problem.\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+      # The 99th-percentile request latency has crossed 5s. p99 is the
+      # slowest 1% of requests, so 99% were faster and only the tail is
+      # beyond 5s; this catches slow upstreams, a struggling box, or Traefik
+      # itself, even when most requests still look fine. Guarded by a
+      # minimum request rate so one slow call on an idle host does not page.
+      # Host-agnostic like the error-rate alert (entrypoint names vary).
+      - alert: TraefikHighLatency
+        expr: |
+          histogram_quantile(0.99,
+            sum by (le, host) (
+              rate(traefik_service_request_duration_seconds_bucket[5m])
+            )
+          )
+          > 5
+          and
+          sum by (host) (
+            rate(traefik_service_requests_total[5m])
+          )
+          > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: High request latency on Traefik {{ $labels.host }}
+          description: "Traefik on {{ $labels.host }} is serving the slowest 1% of requests above 5 seconds. This points to a slow upstream, a box under pressure, or a routing problem.\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
