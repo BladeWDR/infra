@@ -14,10 +14,7 @@ services:
       - "host.docker.internal:host-gateway"
     ports:
       - 80:80
-      - 81:81
       - 443:443
-      - 442:442
-      - 8008:8008
     environment:
       - CF_API_EMAIL={{ CF_API_EMAIL }}
       - CF_DNS_API_TOKEN={{ CF_DNS_API_TOKEN }}
@@ -28,25 +25,65 @@ services:
       - ./traefik/data/acme.json:/acme.json
       - ./traefik/data:/config:ro
       - ./traefik/logs:/var/log/traefik
+    command:
+      - --api
+      - --api.dashboard=true
+      - --log.level=INFO
+      - --log.filePath=/var/log/traefik/traefik.log
+      - --log.maxBackups=3
+      - --accesslog.filePath=/var/log/traefik/access.log
+      - --entryPoints.metrics.address=:8082
+      - --metrics.prometheus.entryPoint=metrics
+      - --providers.docker
+      - --providers.docker.exposedByDefault=false
+      - --providers.file.directory=/config
+      - --providers.file.watch=true
+      - --entrypoints.web.address=:80
+      - --entrypoints.websecure.address=:443
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --entrypoints.websecure.http.tls=true
+      - --entrypoints.websecure.http.tls.certResolver=zerossl
+      - --entrypoints.websecure.http.tls.domains[0].main={{ TRAEFIK_HOST_DOMAIN }}
+      - --entrypoints.websecure.http.tls.domains[0].sans=*.{{ TRAEFIK_HOST_DOMAIN }}
+      - --entrypoints.websecure.http.tls.domains[1].main={{ HOST_DOMAIN }}
+      - --entrypoints.websecure.http.tls.domains[1].sans=*.{{ HOST_DOMAIN }}
+      - --serverstransport.insecureskipverify=true
+      - --certificatesresolvers.zerossl.acme.dnschallenge=true
+      - --certificatesresolvers.zerossl.acme.dnschallenge.provider=cloudflare
+      - --certificatesresolvers.zerossl.acme.dnschallenge.delayBeforeCheck=120
+      - --certificatesresolvers.zerossl.acme.dnschallenge.resolvers=1.1.1.1:53,1.0.0.1:53
+      - --certificatesresolvers.zerossl.acme.caserver=https://acme-v02.api.letsencrypt.org/directory
+      - --certificatesresolvers.zerossl.acme.email={{ CF_API_EMAIL }}
+      - --certificatesresolvers.zerossl.acme.storage=/acme.json
+      - --experimental.plugins.fail2ban.modulename=github.com/tomMoulard/fail2ban-traefik-plugin
+      - --experimental.plugins.fail2ban.version=v0.8.9
+      - --experimental.plugins.sablier.modulename=github.com/sablierapp/sablier-traefik-plugin
+      - --experimental.plugins.sablier.version=v1.1.0
     labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.traefik.entrypoints=http"
-      - "traefik.http.routers.traefik.rule=Host(`traefik-dashboard.{{ TRAEFIK_HOST_DOMAIN }}`)"
-      - "traefik.http.middlewares.traefik-https-redirect.redirectscheme.scheme=https"
-      - "traefik.http.middlewares.sslheader.headers.customrequestheaders.X-Forwarded-Proto=https"
-      - "traefik.http.routers.traefik.middlewares=traefik-https-redirect"
-      - "traefik.http.routers.traefik-secure.entrypoints=https"
-      - "traefik.http.routers.traefik-secure.rule=Host(`traefik-dashboard.{{ TRAEFIK_HOST_DOMAIN }}`)"
-      - "traefik.http.routers.traefik-secure.tls=true"
-      - "traefik.http.routers.traefik-secure.tls.certresolver=zerossl"
-      - "traefik.http.routers.traefik-secure.tls.domains[0].main={{ TRAEFIK_HOST_DOMAIN }}"
-      - "traefik.http.routers.traefik-secure.tls.domains[0].sans=*.{{ TRAEFIK_HOST_DOMAIN }}"
-      - "traefik.http.routers.traefik-secure.tls.domains[1].main={{ HOST_DOMAIN }}"
-      - "traefik.http.routers.traefik-secure.tls.domains[1].sans=*.{{ HOST_DOMAIN }}"
-      - "traefik.http.routers.traefik-secure.service=api@internal"
-      - "traefik.http.middlewares.authentik-proxy.forwardauth.address=http://authentik-proxy:9000/outpost.goauthentik.io/auth/traefik"
-      - "traefik.http.middlewares.authentik-proxy.forwardauth.trustForwardHeader=true"
-      - "traefik.http.middlewares.authentik-proxy.forwardauth.authResponseHeaders=X-authentik-username,X-authentik-groups,X-authentik-email,X-authentik-name,X-authentik-uid,X-authentik-jwt,X-authentik-meta-jwks,X-authentik-meta-outpost,X-authentik-meta-provider,X-authentik-meta-app,X-authentik-meta-version,X-Forwarded-User"
+      - traefik.enable=true
+      - traefik.http.routers.traefik.entrypoints=web
+      - traefik.http.routers.traefik.rule=Host(`traefik-dashboard.{{ TRAEFIK_HOST_DOMAIN }}`)
+      - traefik.http.middlewares.traefik-https-redirect.redirectscheme.scheme=https
+      - traefik.http.middlewares.sslheader.headers.customrequestheaders.X-Forwarded-Proto=https
+      - traefik.http.routers.traefik.middlewares=traefik-https-redirect
+      - traefik.http.routers.traefik-secure.entrypoints=websecure
+      - traefik.http.routers.traefik-secure.rule=Host(`traefik-dashboard.{{ TRAEFIK_HOST_DOMAIN }}`)
+      - traefik.http.routers.traefik-secure.tls=true
+      - traefik.http.routers.traefik-secure.tls.certresolver=zerossl
+      - traefik.http.routers.traefik-secure.tls.domains[0].main={{ TRAEFIK_HOST_DOMAIN }}
+      - traefik.http.routers.traefik-secure.tls.domains[0].sans=*.{{ TRAEFIK_HOST_DOMAIN }}
+      - traefik.http.routers.traefik-secure.tls.domains[1].main={{ HOST_DOMAIN }}
+      - traefik.http.routers.traefik-secure.tls.domains[1].sans=*.{{ HOST_DOMAIN }}
+      - traefik.http.routers.traefik-secure.service=api@internal
+      - traefik.http.middlewares.authentik-proxy.forwardauth.address=http://authentik-proxy:9000/outpost.goauthentik.io/auth/traefik
+      - traefik.http.middlewares.authentik-proxy.forwardauth.trustForwardHeader=true
+      - traefik.http.middlewares.authentik-proxy.forwardauth.authResponseHeaders=X-authentik-username,X-authentik-groups,X-authentik-email,X-authentik-name,X-authentik-uid,X-authentik-jwt,X-authentik-meta-jwks,X-authentik-meta-outpost,X-authentik-meta-provider,X-authentik-meta-app,X-authentik-meta-version,X-Forwarded-User
+      - traefik.http.routers.traefik-secure.middlewares=authentik-proxy
+      - traefik.http.routers.traefik-metrics.entrypoints=websecure
+      - traefik.http.routers.traefik-metrics.rule=PathPrefix(`/metrics`)
+      - traefik.http.routers.traefik-metrics.service=api@internal
+      - traefik.docker.network=proxy
 
 networks:
   proxy:
