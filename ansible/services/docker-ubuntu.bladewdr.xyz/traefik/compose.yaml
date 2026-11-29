@@ -21,7 +21,6 @@ services:
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
-      - ./traefik/data/traefik.yml:/traefik.yml:ro
       - ./traefik/data/acme.json:/acme.json
       - ./traefik/data:/config:ro
       - ./traefik/logs:/var/log/traefik
@@ -34,6 +33,7 @@ services:
       - --accesslog.filePath=/var/log/traefik/access.log
       - --entryPoints.metrics.address=:8082
       - --metrics.prometheus.entryPoint=metrics
+      - --metrics.prometheus.manualRouting=true
       - --providers.docker
       - --providers.docker.exposedByDefault=false
       - --providers.file.directory=/config
@@ -82,7 +82,8 @@ services:
       - traefik.http.routers.traefik-secure.middlewares=authentik-proxy
       - traefik.http.routers.traefik-metrics.entrypoints=websecure
       - traefik.http.routers.traefik-metrics.rule=PathPrefix(`/metrics`)
-      - traefik.http.routers.traefik-metrics.service=api@internal
+      - traefik.http.routers.traefik-metrics.service=prometheus@internal
+      - traefik.http.routers.traefik-metrics.priority=100
       - traefik.docker.network=proxy
 
 networks:

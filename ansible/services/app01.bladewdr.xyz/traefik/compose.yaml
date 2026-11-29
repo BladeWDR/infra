@@ -29,6 +29,7 @@ services:
       - --accesslog=true
       - --entryPoints.metrics.address=:8082
       - --metrics.prometheus.entryPoint=metrics
+      - --metrics.prometheus.manualRouting=true
       - --providers.docker
       - --providers.docker.exposedByDefault=false
       - --providers.file.watch=true
@@ -57,7 +58,8 @@ services:
       - traefik.enable=true
       - traefik.http.routers.traefik-metrics.entrypoints=websecure
       - traefik.http.routers.traefik-metrics.rule=PathPrefix(`/metrics`)
-      - traefik.http.routers.traefik-metrics.service=api@internal
+      - traefik.http.routers.traefik-metrics.service=prometheus@internal
+      - traefik.http.routers.traefik-metrics.priority=100
       - traefik.docker.network=traefik
 
 networks:
