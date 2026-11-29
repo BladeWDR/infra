@@ -65,6 +65,9 @@ services:
       # - traefik.http.routers.traefik.rule=Host(`dns02.{{ TRAEFIK_HOST_DOMAIN }}`) && (PathPrefix(`/traefik`) || PathPrefix(`/api`))
       - traefik.http.routers.traefik.rule=Host(`dns02.{{ TRAEFIK_HOST_DOMAIN }}`)
       - traefik.http.routers.traefik.service=api@internal
+      - traefik.http.routers.traefik-metrics.rule=PathPrefix(`/metrics`)
+      - traefik.http.routers.traefik-metrics.entrypoints=websecure
+      - traefik.http.routers.traefik-metrics.service=api@internal
       # - traefik.http.routers.traefik.middlewares=traefik_strip
       # - traefik.http.middlewares.traefik_strip.stripprefix.prefixes=/traefik
 

@@ -75,6 +75,9 @@ services:
       - traefik.http.routers.traefik.entrypoints=websecure
       - traefik.http.routers.traefik.service=api@internal
       - traefik.http.routers.traefik.rule=Host(`docker01.{{ TRAEFIK_HOST_DOMAIN }}`)
+      - traefik.http.routers.traefik-metrics.rule=PathPrefix(`/metrics`)
+      - traefik.http.routers.traefik-metrics.entrypoints=websecure
+      - traefik.http.routers.traefik-metrics.service=api@internal
       - traefik.docker.network=traefik
 
 networks:

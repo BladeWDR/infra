@@ -126,11 +126,12 @@ prometheus.relabel "cadvisor" {
   }
 }
 
-// Scrape the local Traefik instance's Prometheus endpoint.
-// Alloy runs in host networking, so localhost:8082 is this host's Traefik.
+// Scrape the local Traefik instance's Prometheus endpoint through Traefik's
+// TLS proxy. Alloy runs in host networking, so localhost:80 reaches this
+// host's Traefik web entrypoint, which forwards /metrics to api@internal.
 prometheus.scrape "traefik" {
   targets = [{
-    __address__ = "127.0.0.1:8082",
+    __address__ = "127.0.0.1",
   }]
 
   scrape_interval = "15s"
