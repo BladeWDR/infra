@@ -12,3 +12,7 @@ zfs_exporter_arguments: --collector.dataset-snapshot --web.listen-address=:9134
 # opt-in: only set true on hosts that actually run a Traefik container so the
 # per-host Traefik scrape is emitted; hosts without it never announce job=traefik.
 has_traefik: false
+
+# opt-out: set false on hosts that should not run the Alloy container at all
+# (e.g. resource-constrained VPS where the exporter would overwhelm the host).
+alloy_enabled: true

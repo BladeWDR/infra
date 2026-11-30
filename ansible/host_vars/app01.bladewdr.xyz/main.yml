@@ -6,5 +6,6 @@ tailscale_tags:
 # zram cushion: free-tier VPS, ~1GB RAM, no swap.
 enable_zram: true
 
-# runs a Traefik container -> emit the per-host traefik scrape
-has_traefik: true
+# Oracle free-tier VPS is too anemic to run the Alloy/cadvisor exporters
+# without overwhelming the host; disable the Docker Alloy stack on it.
+alloy_enabled: false

@@ -38,6 +38,7 @@
 - name: Deploy Alloy container on Docker hosts.
   when:
     - "'docker' in group_names"
+    - "alloy_enabled | default(true) | bool"
   block:
     - name: Ensure baremetal Alloy service is stopped and disabled on Docker hosts.
       ansible.builtin.systemd:
@@ -83,5 +84,21 @@
       community.docker.docker_compose_v2:
         project_src: "{{ alloy_docker_config_dir }}"
         state: present
+
+- name: Tear down Alloy container on Docker hosts where monitoring is disabled.
+  when:
+    - "'docker' in group_names"
+    - not (alloy_enabled | default(true) | bool)
+  block:
+    - name: Stop and remove the Alloy Docker stack.
+      community.docker.docker_compose_v2:
+        project_src: "{{ alloy_docker_config_dir }}"
+        state: absent
+      failed_when: false
+
+    - name: Remove the Alloy Docker configuration.
+      ansible.builtin.file:
+        path: "{{ alloy_docker_config_dir }}"
+        state: absent
 
 
