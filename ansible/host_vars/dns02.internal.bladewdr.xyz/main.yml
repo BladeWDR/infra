@@ -6,3 +6,6 @@ tailscale_tags:
   - proxy
   - technitium
   - grafana
+
+# runs the central monitoring stack's Traefik reverse proxy -> emit the scrape
+has_traefik: true

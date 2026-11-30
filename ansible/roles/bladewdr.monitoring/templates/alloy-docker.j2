@@ -126,6 +126,7 @@ prometheus.relabel "cadvisor" {
   }
 }
 
+{% if has_traefik | default(false) %}
 // Scrape this host's Traefik metrics over 443 through its own reverse proxy.
 // Alloy runs in host networking, so 8082 (the unpublished metrics entrypoint)
 // is unreachable from the host loopback; the published 443 entrypoint is, and
@@ -166,6 +167,7 @@ prometheus.relabel "traefik" {
     replacement  = "{{ monitoring_host_label }}"
   }
 }
+{% endif %}
 
 // Define where to send the metrics for storage
 prometheus.remote_write "prometheus_server" {

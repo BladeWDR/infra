@@ -8,3 +8,7 @@ rsyslog_receiver_server: ""
 
 zfs_exporter_install_location: /usr/local/bin/zfs_exporter
 zfs_exporter_arguments: --collector.dataset-snapshot --web.listen-address=:9134
+
+# opt-in: only set true on hosts that actually run a Traefik container so the
+# per-host Traefik scrape is emitted; hosts without it never announce job=traefik.
+has_traefik: false

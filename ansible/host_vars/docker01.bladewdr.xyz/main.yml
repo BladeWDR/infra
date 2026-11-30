@@ -1,0 +1,3 @@
+---
+# runs a Traefik container -> emit the per-host traefik scrape
+has_traefik: true

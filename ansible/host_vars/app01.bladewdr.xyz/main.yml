@@ -5,3 +5,6 @@ tailscale_tags:
 
 # zram cushion: free-tier VPS, ~1GB RAM, no swap.
 enable_zram: true
+
+# runs a Traefik container -> emit the per-host traefik scrape
+has_traefik: true
