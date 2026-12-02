@@ -12,7 +12,14 @@ services:
     restart: unless-stopped
     # Bound memory so a leak OOM-kills the container, not the host.
     mem_limit: "{{ alloy_mem_limit | default('300m') }}"
-    memsw_limit: "{{ alloy_memsw_limit | default('450m') }}"
+    memswap_limit: "{{ alloy_memsw_limit | default('450m') }}"
+    # Rotate stdout/stderr logs. Without this the default json-file driver is
+    # unbounded; an OOM restart loop grew alloy's log to 33GB and filled the root FS.
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "3"
     volumes:
       - /proc:/host/proc:ro
       - /var/run/docker.sock:/var/run/docker.sock
@@ -48,6 +55,6 @@ services:
     restart: unless-stopped
     # Bound memory so a leak OOM-kills the container, not the host.
     mem_limit: "{{ cadvisor_mem_limit | default('192m') }}"
-    memsw_limit: "{{ cadvisor_memsw_limit | default('256m') }}"
+    memswap_limit: "{{ cadvisor_memsw_limit | default('256m') }}"
     labels:
       - traefik.enable=false
