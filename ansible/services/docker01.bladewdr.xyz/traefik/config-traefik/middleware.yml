@@ -20,7 +20,8 @@ http:
       plugin:
         bouncer:
           enabled: true
-          crowdsecMode: live
+          crowdsecMode: stream
           crowdsecLapiHost: crowdsec:8080
+          updateIntervalSeconds: 10
           crowdsecLapiScheme: http
           crowdsecLapiKey: "{{ CROWDSEC_BOUNCER_API_KEY }}"
