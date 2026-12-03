@@ -27,7 +27,7 @@ services:
       - DEFAULT_TIMEZONE={{ host_timezone }}
     labels:
       - traefik.enable=true
-      - traefik.http.routers.yourdav.entrypoints=https
+      - traefik.http.routers.yourdav.entrypoints=websecure
       - traefik.http.routers.yourdav.rule=Host(`calendar.{{ APP0_HOST_DOMAIN }}`)
       - traefik.http.routers.yourdav.tls=true
       - traefik.http.routers.yourdav.middlewares=default-headers@file
@@ -88,7 +88,7 @@ services:
     restart: unless-stopped
     labels:
       - traefik.enable=true
-      - traefik.http.routers.radicale.entrypoints=https
+      - traefik.http.routers.radicale.entrypoints=websecure
       - traefik.http.routers.radicale.rule=Host(`radicale.{{ APP0_HOST_DOMAIN }}`)
       - traefik.http.routers.radicale.tls=true
       - traefik.http.services.radicale.loadbalancer.server.port=5232

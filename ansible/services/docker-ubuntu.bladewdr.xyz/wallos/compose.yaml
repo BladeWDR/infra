@@ -22,7 +22,7 @@ services:
       - TZ={{ host_timezone }}
     labels:
       - traefik.enable=true
-      - traefik.http.routers.wallos.entrypoints=https
+      - traefik.http.routers.wallos.entrypoints=websecure
       - traefik.http.routers.wallos.rule=Host(`wallos.{{ TRAEFIK_HOST_DOMAIN }}`)
       - traefik.http.routers.wallos.tls=true
       - traefik.http.middlewares.wallos=default-headers@file
