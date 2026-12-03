@@ -144,7 +144,7 @@ variable "vm_tags" {
   # Proxmox tags are a semicolon-separated list; each tag may only use
   # [a-z0-9_] (no hyphens/spaces).
   description = "Semicolon-separated Proxmox tags (each [a-z0-9_])."
-  default = "packer;debian13;cloudinit"
+  default = "debian13"
 }
 
 # ---- Build-time credentials ----
