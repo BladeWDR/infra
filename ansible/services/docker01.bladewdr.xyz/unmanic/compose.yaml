@@ -26,3 +26,4 @@ services:
       - traefik.http.routers.unmanic.middlewares=default-headers@file
       - traefik.http.routers.unmanic.tls=true
       - traefik.docker.network=traefik
+    restart: unless-stopped
