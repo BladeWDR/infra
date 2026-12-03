@@ -202,31 +202,29 @@
     #
     # Added explicitly instead of the official `curl ... | sh` installer: that
     # pipe is non-idempotent and can hang the build for hours on a flaky link.
-    # These steps are idempotent and fail fast when the link is down. The keyring
-    # is a binary file apt_repository can't fetch for us, so it stays a get_url;
-    # the source uses apt_repository, which also refreshes the cache (update_cache).
-    - name: Install the Tailscale archive signing key.
-      ansible.builtin.get_url:
-        url: "https://pkgs.tailscale.com/{{ tailscale_track }}/debian/{{ ansible_facts['distribution_release'] }}.noarmor.gpg"
-        dest: /usr/share/keyrings/tailscale-archive-keyring.gpg
-        owner: root
-        group: root
-        mode: "0644"
-        force: false
-      when: install_tailscale
-
     - name: Add the Tailscale apt repository.
-      # update_cache folds the "apt-get update" in, so no separate update task.
-      ansible.builtin.apt_repository:
-        repo: "deb [arch=amd64 signed-by=/usr/share/keyrings/tailscale-archive-keyring.gpg] https://pkgs.tailscale.com/{{ tailscale_track }}/debian {{ ansible_facts['distribution_release'] }} main"
+      # deb822_repository fetches the signed_by keyring and refreshes the cache,
+      # so no separate get_url for the keyring. update_cache folds "apt-get
+      # update" in. name is fixed at "tailscale" so the produced tailscale.sources
+      # matches what artis3n.tailscale manages.
+      ansible.builtin.deb822_repository:
+        name: tailscale
+        types:
+          - deb
+        uris: "https://pkgs.tailscale.com/{{ tailscale_track }}/debian"
+        suites:
+          - "{{ ansible_facts['distribution_release'] }}"
+        components:
+          - main
+        signed_by: "https://pkgs.tailscale.com/{{ tailscale_track }}/debian/{{ ansible_facts['distribution_release'] | lower }}.noarmor.gpg"
         state: present
-        update_cache: true
       when: install_tailscale
 
     - name: Install the Tailscale client.
       ansible.builtin.apt:
         name: tailscale
         state: present
+        update_cache: true
       when: install_tailscale
 
     - name: Ensure tailscaled is enabled.
