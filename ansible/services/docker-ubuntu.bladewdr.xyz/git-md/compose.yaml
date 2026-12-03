@@ -15,7 +15,7 @@ services:
       - proxy
     labels:
       - traefik.enable=true
-      - traefik.http.routers.git-md.entrypoints=https
+      - traefik.http.routers.git-md.entrypoints=websecure
       - traefik.http.routers.git-md.rule=Host(`git-md.{{ TRAEFIK_HOST_DOMAIN }}`)
       - traefik.http.routers.git-md.tls=true
       - traefik.http.middlewares.git-md=default-headers@file

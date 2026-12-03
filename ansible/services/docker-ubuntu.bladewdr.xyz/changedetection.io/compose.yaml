@@ -10,7 +10,7 @@ services:
     labels:
       - traefik.enable=true
       - traefik.http.routers.changedetection.rule=Host(`changedetection.{{ TRAEFIK_HOST_DOMAIN }}`)
-      - traefik.http.routers.changedetection.entrypoints=https
+      - traefik.http.routers.changedetection.entrypoints=websecure
       - traefik.http.routers.changedetection.middlewares=default-headers@file
       - traefik.http.routers.changedetection.tls=true
       - traefik.http.routers.changedetection.service=changedetection

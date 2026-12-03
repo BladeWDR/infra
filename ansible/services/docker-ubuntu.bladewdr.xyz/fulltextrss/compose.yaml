@@ -13,7 +13,7 @@ services:
     labels:
       - traefik.enable=true
       - traefik.http.routers.fullrss.rule=Host(`fulltext.lan.bladewdr.xyz`)
-      - traefik.http.routers.fullrss.entrypoints=https
+      - traefik.http.routers.fullrss.entrypoints=websecure
       - traefik.http.routers.fullrss.middlewares=default-headers@file,https-redirectscheme@file
       - traefik.http.routers.fullrss.tls=true
       - traefik.http.routers.fullrss.service=fullrss

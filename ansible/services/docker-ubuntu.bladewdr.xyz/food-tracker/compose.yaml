@@ -15,7 +15,7 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.food-tracker.rule=Host(`food.{{ TRAEFIK_HOST_DOMAIN }}`)"
-      - "traefik.http.routers.food-tracker.entrypoints=https"
+      - "traefik.http.routers.food-tracker.entrypoints=websecure"
       - "traefik.http.services.food-tracker.loadbalancer.server.port=3000"
       - "traefik.http.routers.food-tracker.tls=true"
       - "traefik.http.routers.food-tracker.service=food-tracker"

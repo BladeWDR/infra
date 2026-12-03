@@ -30,7 +30,7 @@
 #       start_period: 10s
 #     labels:
 #       - traefik.enable=true
-#       - traefik.http.routers.job-ops.entrypoints=https
+#       - traefik.http.routers.job-ops.entrypoints=websecure
 #       - traefik.http.routers.job-ops.rule=Host(`job-ops.{{ TRAEFIK_HOST_DOMAIN }}`)
 #       - traefik.http.routers.job-ops.tls=true
 #       - traefik.http.middlewares.job-ops=default-headers@file

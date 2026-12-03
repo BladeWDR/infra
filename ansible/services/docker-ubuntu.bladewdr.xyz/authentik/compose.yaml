@@ -51,7 +51,7 @@ services:
       AUTHENTIK_EMAIL__FROM: {{ SMTP_FROM }}
     labels:
       - traefik.enable=true
-      - traefik.http.routers.authentik.entrypoints=https
+      - traefik.http.routers.authentik.entrypoints=websecure
       - traefik.http.routers.authentik.rule=Host(`{{ AUTHENTIK_HOST }}`)
       - traefik.http.routers.authentik.service=authentik
       - traefik.http.services.authentik.loadbalancer.server.scheme=http

@@ -15,7 +15,7 @@ services:
       - OLLAMA_API_BASE=http://100.96.198.111:11434
     labels:
       - traefik.enable=true
-      - traefik.http.routers.memebase.entrypoints=https
+      - traefik.http.routers.memebase.entrypoints=websecure
       - traefik.http.routers.memebase.rule=Host(`memes.{{ TRAEFIK_HOST_DOMAIN }}`)
       - traefik.http.routers.memebase.tls=true
       - traefik.http.middlewares.memebase=default-headers@file

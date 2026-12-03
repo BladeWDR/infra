@@ -28,7 +28,7 @@ services:
       - TZ={{ host_timezone }}
     labels:
       - traefik.enable=${PAPERLESS_AI_TRAEFIK_ENABLED:-true}
-      - traefik.http.routers.paperless-ai.entrypoints=https
+      - traefik.http.routers.paperless-ai.entrypoints=websecure
       - traefik.http.routers.paperless-ai.rule=Host(`paperless-ai.${TRAEFIK_HOST_DOMAIN}`)
       - traefik.http.routers.paperless-ai.tls=true
       - traefik.http.routers.paperless-ai.middlewares=default-headers@file
@@ -121,7 +121,7 @@ services:
       - USERMAP_GID=1000
     labels:
       - traefik.enable=true
-      - traefik.http.routers.paperless-ngx-postgres.entrypoints=https
+      - traefik.http.routers.paperless-ngx-postgres.entrypoints=websecure
       - traefik.http.routers.paperless-ngx-postgres.rule=Host(`paperless.${TRAEFIK_HOST_DOMAIN}`)
       - traefik.http.routers.paperless-ngx-postgres.middlewares=default-headers@file
       - traefik.http.routers.paperless-ngx-postgres.tls=true
