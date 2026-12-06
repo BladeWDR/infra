@@ -25,11 +25,13 @@ services:
       - MEILI_NO_ANALYTICS=true
       - MEILI_ADDR=http://hoarder-meilisearch:7700
       - BROWSER_WEB_URL=http://hoarder-chrome:9222
-      - OLLAMA_BASE_URL=http://big-chungus.{{ APP0_HOST_DOMAIN }}:11434
-      - INFERENCE_TEXT_MODEL=gemma3:12b
-      - INFERENCE_IMAGE_MODEL=gemma3:12b
+      - OPENAI_BASE_URL=http://big-chungus.{{ APP0_HOST_DOMAIN }}:11434/v1
+      - OPENAI_API_KEY=tensorfold
+      - INFERENCE_TEXT_MODEL=qwen3.8-27b
+      - INFERENCE_IMAGE_MODEL=qwen3.8-27b
       - INFERENCE_JOB_TIMEOUT_SEC=60
-      - EMBEDDING_TEXT_MODEL=gemma3:12b
+      # - EMBEDDING_OPENAI_BASE_URL=http://big-chungus.{{ APP0_HOST_DOMAIN }}:11434/v1
+      # - EMBEDDING_OPENAI_API_KEY=tensorfold
       - BROWSER_COOKIE_PATH=/data/cookies.json
     labels:
       - traefik.enable=true
