@@ -20,7 +20,7 @@ services:
       retries: 10
 
   n8n:
-    image: docker.n8n.io/n8nio/n8n:2.46.3@sha256:1a6e1865c5e917945ede13a05b71381e69bbf52f3a60cbaf22a1809760338091
+    image: docker.n8n.io/n8nio/n8n:2.50.7@sha256:33bb79c41ffa1a0ed1bdb54a8b477ded52ff5c379ece151906c6b03defee93fd
     restart: unless-stopped
     environment:
       - DB_TYPE=postgresdb
