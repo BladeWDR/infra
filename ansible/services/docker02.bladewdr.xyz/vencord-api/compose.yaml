@@ -2,7 +2,7 @@
 
 services:
   vencord-redis:
-    image: redis:alpine3.22@sha256:ff72f74e4f471df79ed920aa8bbc35efe72ff8a1f8acdc50aad5dbb9b14a4034
+    image: redis:alpine3.22@sha256:c64b96d6536e15e0ab770ad32fd52e8022ba87cd2c3bcc97c031e50a75176ad3
     container_name: vencord-redis
     networks:
       - traefik
