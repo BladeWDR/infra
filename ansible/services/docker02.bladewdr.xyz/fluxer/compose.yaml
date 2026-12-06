@@ -117,7 +117,7 @@ services:
       retries: 10
 
   valkey:
-    image: valkey/valkey:9.2-alpine@sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882
+    image: valkey/valkey:9.2-alpine@sha256:89a978dab433c98ba6dfcd06cb94a8adb57ccc465306d35e4e03bd3ce5083b66
     container_name: fluxer-valkey
     restart: unless-stopped
     networks: [traefik]
