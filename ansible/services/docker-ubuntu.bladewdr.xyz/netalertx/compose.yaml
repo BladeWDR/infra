@@ -34,7 +34,7 @@ services:
       - TZ={{ host_timezone }}
       - PORT=20211
     container_name: netalertx
-    image: jokobsk/netalertx:26.10.28@sha256:ebce55cdbccc0f71544e6997541fe81db803b8c8bec3079435b8cd0a40d49b7e
+    image: jokobsk/netalertx:26.11.1@sha256:8d72d553b7995fee7f8685ad138c49f7aa743480fd4a420fbb127950ba3d230d
     tmpfs:
       - "/tmp:mode=1777,rw,noexec,nosuid,nodev,async,noatime,nodiratime"
     labels:
