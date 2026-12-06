@@ -117,6 +117,7 @@ services:
       - PAPERLESS_ADMIN_PASSWORD=${PAPERLESS_ADMINPASSWORD:-admin}
       - PAPERLESS_CONSUMER_POLLING=300
       - PAPERLESS_SECRET_KEY={{ paperless_secret_key }}
+      - PAPERLESS_ALLOWED_HOSTS=paperless-ngx-postgres
       - USERMAP_UID=1000
       - USERMAP_GID=1000
     labels:
