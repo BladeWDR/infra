@@ -47,4 +47,4 @@
     minute: "0"
     hour: "2"
     user: root
-    no_log: true
+  no_log: true
