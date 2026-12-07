@@ -31,3 +31,20 @@
     minute: "0"
     hour: "4"
     user: root
+
+- name: Set up cron job for state compression.
+  ansible.builtin.cron:
+    name: Matrix database state compression
+    job: >-
+      /usr/bin/docker run --rm --name matrix-state-compressor
+      --network apps_matrix-db
+      registry.gitlab.com/mb-saces/rust-synapse-tools:latest
+      synapse_auto_compressor
+      -p "postgresql://synapse:{{ matrix_db_password
+      }}@matrix-db:5432/synapse"
+      -c 500 -n 100
+      > /var/log/matrix-compress-state.log 2>&1
+    minute: "0"
+    hour: "2"
+    user: root
+    no_log: true
