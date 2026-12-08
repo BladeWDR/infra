@@ -2,7 +2,7 @@
 
 services:
   yourdav:
-    image: ghcr.io/fuzzymistborn/yourdav:0.9.0@sha256:ef1c657a18c2de0e133d938132c3af3dfe7bcc3e3a9ea05ab7d073a47cc3cc29 
+    image: ghcr.io/fuzzymistborn/yourdav:0.10.0@sha256:398c93520405330bb493b2de0482f27b09d7c1a75a73d931859962cd26ac945d 
     container_name: yourdav
     restart: unless-stopped
     depends_on:
