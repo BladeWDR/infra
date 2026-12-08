@@ -1,7 +1,7 @@
 ---
 services:
   ntfy:
-    image: binwiederhier/ntfy:v2.38.3-amd64@sha256:2b24c0d8d55e22e27b47417041acbd24a3f3e19f15d26085626e1922e5479138
+    image: binwiederhier/ntfy:v2.38.4-amd64@sha256:109bdc09ada118b9664f1c768b005501ba35a40d7989f26b51751ef5f16e542f
     container_name: ${NTFY_CONTAINER_NAME:-ntfy}
     restart: ${NTFY_RESTART:-unless-stopped}
     mem_limit: ${NTFY_MEM_LIMIT:-200g}
