@@ -48,3 +48,4 @@ services:
     labels:
       - com.centurylinklabs.watchtower.enable=${UPTIMEKUMA_WATCHTOWER_ENABLE:-true}
       - autoheal=${UPTIMEKUMA_AUTOHEAL:-true}
+      - traefik.enable=false
