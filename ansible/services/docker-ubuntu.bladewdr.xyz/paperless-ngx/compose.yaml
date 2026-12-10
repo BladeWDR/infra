@@ -11,7 +11,7 @@ volumes:
 
 services:
   paperless-ai:
-    image: clusterzx/paperless-ai:4.9.3@sha256:6ed5315cc8a5cbd9a7c71ce8d5ff1387e7bd2f3a04bd0cc9285743d91fb4b87d
+    image: clusterzx/paperless-ai:4.9.4@sha256:351c6805540b348b688327d5299c8dc96c510e58edb4333c49f14d6ebce2d38c
     container_name: ${PAPERLESS_AI_CONTAINER_NAME:-paperless-ai}
     restart: ${PAPERLESS_AI_RESTART:-unless-stopped}
     mem_limit: ${PAPERLESS_AI_MEM_LIMIT:-200g}
