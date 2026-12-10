@@ -1,0 +1,29 @@
+---
+
+- name: Configure deb822 APT repositories (PVE 9+).
+  ansible.builtin.include_tasks: repos-deb822.yml
+  when: ansible_facts['distribution_major_version'] | int >= 13
+
+- name: Configure legacy APT repositories (PVE 8).
+  ansible.builtin.include_tasks: repos-legacy.yml
+  when: ansible_facts['distribution_major_version'] | int < 13
+
+- name: Flush handlers to update the APT cache if repositories changed.
+  ansible.builtin.meta: flush_handlers
+
+- name: Install applications and tools.
+  ansible.builtin.apt:
+    name: "{{ proxmox_tools_install }}"
+    state: present
+
+- name: Install Intel microcode package.
+  ansible.builtin.apt:
+    name: intel-microcode
+    state: present
+  when: "'GenuineIntel' in ansible_facts.get('processor', [])"
+
+- name: Install AMD microcode package.
+  ansible.builtin.apt:
+    name: amd64-microcode
+    state: present
+  when: "'AuthenticAMD' in ansible_facts.get('processor', [])"

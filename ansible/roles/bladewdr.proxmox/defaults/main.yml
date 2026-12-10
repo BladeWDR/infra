@@ -1,0 +1,9 @@
+---
+proxmox_ceph_enabled: false
+proxmox_ceph_release: "{{ 'tentacle' if (ansible_facts['distribution_major_version'] | int >= 13) else 'squid' }}"
+proxmox_enterprise_repo_enabled: false
+proxmox_tools_install:
+  - htop
+  - lm-sensors
+  - sudo
+  - vim
