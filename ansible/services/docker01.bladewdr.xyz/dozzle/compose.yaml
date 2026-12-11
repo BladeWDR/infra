@@ -2,7 +2,7 @@
 
 services:
   dozzle:
-    image: amir20/dozzle:v11.6.1-alpine@sha256:2a7e893add8e58cccc6995a9350795a51d19c2cf40ba91ed8c834283033d6e81
+    image: amir20/dozzle:v11.6.2-alpine@sha256:f5226c4f066950813fc80a347b8cac56d4af086f267184c523e538f2d6287cd1
     container_name: dozzle
     restart: unless-stopped
     networks:
