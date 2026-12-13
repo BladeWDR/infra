@@ -15,6 +15,8 @@ disk_storage            = "local-lvm"
 cloud_init_storage_pool = "local-lvm"
 efi_storage_pool        = "local-lvm"
 iso_file                = "local:iso/debian-13.8.0-amd64-netinst.iso"
+vm_id                   = "9001"
+template_name           = "debian13-cloudinit-pve01"
 
 # Only uncomment if this node's ISO differs from the default in debian13.pkr.hcl.
 # iso_checksum = "sha256:<this node's iso checksum>"
