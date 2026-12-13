@@ -192,8 +192,11 @@ source "proxmox-iso" "debian13" {
   # --- Install ---
   # OVMF (UEFI) boots into GRUB2. Press 'e' to edit the default menu entry,
   # move to the end of the 'linux' line, append the unattended preseed args,
-  # and press F10 to boot.
-  boot_wait = "5s"
+  # and press F10 to boot. Wait 10s so OVMF POST finishes on slower nodes
+  # before sending 'e' (otherwise GRUB hotkeys like 'i'/'g' in the typed
+  # string boot the stock interactive installer to the language screen).
+  boot_wait         = "10s"
+  boot_key_interval = "50ms"
   boot_command = [
     "e<wait>",
     "<down><down><down><end>",

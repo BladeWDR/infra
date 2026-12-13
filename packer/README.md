@@ -248,6 +248,8 @@ The build will:
 4. Create the VM and start it. On first boot, cloud-init configures networking,
    and (if you pass `ssh_authorized_keys`/`users` in the cloud-init ISO or
    user-data) sets up access. Your key is already baked into the `ansible` user.
+   `cloud-initramfs-growroot` then extends root to fill any space that was
+   unallocated at build time, so a clone's root grows to its Proxmox disk size.
 
 ---
 
