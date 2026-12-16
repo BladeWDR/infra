@@ -81,7 +81,7 @@ services:
       - autoheal=${DAWARICH_AUTOHEAL_ENABLED:-true}
 
   dawarich_redis:
-    image: redis:8.10-alpine@sha256:8685dec4bd1a1a8957f9dd07e9b61221c5b6fcf3d338e734838a71a1e522bb24
+    image: redis:8.12-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
     container_name: dawarich_redis
     command: redis-server
     networks:
