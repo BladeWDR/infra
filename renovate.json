@@ -16,6 +16,14 @@
   ],
   "packageRules": [
     {
+      "matchUpdateTypes": [
+        "patch",
+        "minor",
+        "digest"
+      ],
+      "automerge": true
+    },
+    {
       "matchPackageNames": [
         "immich-app/postgres/",
         "postgres",
