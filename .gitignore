@@ -7,3 +7,9 @@ terraform/.terraform
 *.tfstate
 *.tfstate.*
 *.tfvars
+
+# Packer build secrets (API token + temporary build password) — never commit.
+# These per-scope secret files are passed explicitly with -var-file, not
+# auto-loaded. The committable *.example and vars/ layout files are unaffected
+# (see packer/.gitignore).
+packer/*.pkrvars.hcl
