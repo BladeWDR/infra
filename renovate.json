@@ -26,7 +26,7 @@
     },
     {
       "matchPackageNames": [
-        "immich-app/postgres/",
+        "ghcr.io/immich-app/postgres",
         "postgres",
         "library/postgres",
         "docker.io/library/postgres"
