@@ -5,6 +5,7 @@
   ],
   "dependencyDashboard": true,
   "prConcurrentLimit": 0,
+  "platformAutomerge": true,
   "prHourlyLimit": 0,
   "baseBranchPatterns": [
     "main"
