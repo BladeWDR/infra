@@ -32,6 +32,12 @@
     - ansible-role-starship
   tags: basics
 
+- hosts: proxmox
+  become: true
+  roles:
+    - bladewdr.proxmox
+  tags: proxmox
+
 - hosts: dns
   become: true
   roles:
