@@ -17,7 +17,7 @@ services:
     image: ghcr.io/nextcloud-releases/all-in-one:latest
 
   nginx:
-    image: nginx:stable@sha256:c499daa883f92e2f886d62c5b77b4ed276616f4daa180ad7e186105ebf3dd033
+    image: nginx:stable@sha256:3508df23153424cf64ca32ea1a575548c3a3d0a5e4c9172f4f08f7226f548f13
     container_name: nextcloud-nginx
     networks:
       - proxy

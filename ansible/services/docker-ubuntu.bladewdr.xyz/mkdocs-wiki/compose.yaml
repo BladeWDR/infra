@@ -2,7 +2,7 @@
 services:
   nginx:
     container_name: mkdocs-nginx
-    image: nginx:stable@sha256:c499daa883f92e2f886d62c5b77b4ed276616f4daa180ad7e186105ebf3dd033
+    image: nginx:stable@sha256:3508df23153424cf64ca32ea1a575548c3a3d0a5e4c9172f4f08f7226f548f13
     volumes:
       - ./mkdocs-wiki/html:/usr/share/nginx/html:ro
     networks:
