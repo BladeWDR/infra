@@ -13,4 +13,4 @@ services:
       - TAILSCALE_OAUTH_CLIENT_ID={{ TAILSCALE_OAUTH_CLIENT_ID }}
       - TAILSCALE_OAUTH_CLIENT_SECRET={{ TAILSCALE_OAUTH_CLIENT_SECRET }}
       - TAILSCALE_MCP_HTTP_TOKEN={{ TAILSCALE_MCP_HTTP_TOKEN }}
-    image: ghcr.io/tailscale-mcp/tailscale-mcp:2.1.0@sha256:4de0da94996a6a1bb79d142b92a549274d89e3856f2aa0efedd9499dc3d1bb4a 
+    image: ghcr.io/tailscale-mcp/tailscale-mcp:2.1.3@sha256:861d9a3ed61cc72742b6a9d8b46025b85a5fa3c03b568dda458a944fa18e393f 
