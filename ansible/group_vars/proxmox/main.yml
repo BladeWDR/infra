@@ -2,3 +2,5 @@
 tailscale_tags:
   - proxmox
 tailscale_args: "--accept-dns --accept-routes=false"
+nagios_host_template: deb-server
+nagios_hostgroups: servers
