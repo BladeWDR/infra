@@ -1,7 +1,7 @@
 ---
 services:
   websites:
-    image: nginx:stable@sha256:2ece2c0e9b7e6585b9877609bb3d843d8fd336abc61a05b5b11661e313fdc442
+    image: nginx:stable@sha256:c499daa883f92e2f886d62c5b77b4ed276616f4daa180ad7e186105ebf3dd033
     container_name: websites-nginx
     restart: unless-stopped
     mem_limit: 50m
