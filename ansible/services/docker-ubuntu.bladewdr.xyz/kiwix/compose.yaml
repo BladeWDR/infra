@@ -15,7 +15,7 @@ networks:
 services:
   kiwix-serve:
     container_name: kiwix
-    image: ghcr.io/kiwix/kiwix-serve:3.8.0@sha256:6e3eece55aadd72dd359c4368cd36638787f4e3fe095acbd61ef8ddede5422c3
+    image: ghcr.io/kiwix/kiwix-serve:4.0.0@sha256:7fb50a2b81e5806c63393c51d5777c71f18611b099ce90695e5cb973447a4ee3
     networks:
       - proxy
     volumes:
