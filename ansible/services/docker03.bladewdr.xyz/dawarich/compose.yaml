@@ -1,7 +1,7 @@
 ---
 services:
   dawarich:
-    image: freikin/dawarich:1.26.2@sha256:f9415476500c12605c3d0cd619d50feb652896fa9430917d4c08a17ad410732f
+    image: freikin/dawarich:1.26.4@sha256:6c74f72f8739360f1df153febeb0b9e4151d245d618eaedbc5225d467d578742
     container_name: ${DAWARICH_CONTAINER_NAME:-dawarich}
     stop_grace_period: 60s
     restart: ${DAWARICH_RESTART:-unless-stopped}
